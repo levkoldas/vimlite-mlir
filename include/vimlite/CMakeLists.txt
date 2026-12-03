@@ -1,0 +1,6 @@
+set(LLVM_TARGET_DEFINITIONS VimliteOps.td)
+mlir_tablegen(VimliteOps.h.inc -gen-op-decls)
+mlir_tablegen(VimliteOps.cpp.inc -gen-op-defs)
+mlir_tablegen(VimliteDialect.h.inc -gen-dialect-decls -dialect=vl)
+mlir_tablegen(VimliteDialect.cpp.inc -gen-dialect-defs -dialect=vl)
+add_public_tablegen_target(VimliteOpsIncGen)

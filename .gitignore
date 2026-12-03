@@ -1,0 +1,30 @@
+# Build tree (CMake/Ninja output, object files, generated headers)
+/build/
+/build-*/
+*.o
+*.a
+*.so
+*.d
+
+# Editor executable produced by the Makefile
+/vimlite
+
+# CMake/tooling output that can land at the repository root
+/CMakeCache.txt
+/cmake_install.cmake
+/CMakeFiles/
+/build.ninja
+/.ninja_deps
+/.ninja_log
+/compile_commands.json
+
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor and OS noise
+*.swp
+*.swo
+*~
+.DS_Store

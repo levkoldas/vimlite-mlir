@@ -1,0 +1,33 @@
+name: Linux x86-64
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: archlinux:base
+    steps:
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed git gcc make cmake ninja clang lld python \
+            libedit json-c tree-sitter tree-sitter-c tree-sitter-lua tree-sitter-markdown
+      - uses: actions/checkout@v6
+      - name: Build LLVM and MLIR
+        shell: bash
+        run: |
+          git clone --depth 1 --branch llvmorg-23.1.4 https://github.com/llvm/llvm-project.git "$RUNNER_TEMP/llvm-project"
+          cmake -S "$RUNNER_TEMP/llvm-project/llvm" -B "$RUNNER_TEMP/llvm-build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/llvm-install" \
+            -DLLVM_ENABLE_PROJECTS=mlir -DLLVM_TARGETS_TO_BUILD=X86 \
+            -DLLVM_USE_LINKER=lld -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF \
+            -DMLIR_INCLUDE_TESTS=OFF -DLLVM_BUILD_LLVM_DYLIB=ON -DLLVM_LINK_LLVM_DYLIB=ON
+          cmake --build "$RUNNER_TEMP/llvm-build" --parallel 2 --target install
+      - name: Build and test Vimlite
+        shell: bash
+        run: |
+          make -j2 all verify MLIR_PREFIX="$RUNNER_TEMP/llvm-install"
+          make test MLIR_PREFIX="$RUNNER_TEMP/llvm-install"
